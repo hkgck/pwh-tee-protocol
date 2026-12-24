@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="description" content="Interactive mobile HTML5 guide for the Prince of Wales Hospital (PWH) Complete and Focused Intraoperative TEE Protocols with reference echo images, focus and frequency optimisation, measurements, and view completion tracking.">
+  <meta name="theme-color" content="#0B1319" id="meta-theme-color">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PWH TEE">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>PWH TEE Protocol Guide</title>
+  <style>
+/*__CSS__*/
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Protocol Chooser Screen (shown immediately on page open) -->
+    <section class="home-screen" id="home-screen" aria-label="Choose TEE Protocol">
+      <header class="top-bar home-top-bar">
+        <div class="top-bar-brand">
+          <span class="brand-title">PWH TEE</span>
+        </div>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-icon" id="btn-home-theme" data-theme-toggle="true" aria-label="Switch to light mode" title="Toggle dark/light mode">
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-icon" id="btn-home-info" data-open-info="true" aria-label="Protocol info and abbreviations" aria-haspopup="dialog" aria-controls="modal-info" title="Abbreviations &amp; info">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="home-scroll">
+        <div class="home-banner">
+          <img id="home-logo-img" alt="Prince of Wales Hospital Logo">
+          <h1 class="home-title">PWH Intraoperative TEE Protocol</h1>
+          <p class="home-subtitle">Adopted from Herzzentrum Leipzig by Prof. Joerg Ender</p>
+        </div>
+
+        <div class="chooser-section">
+          <div class="chooser-heading">Select Protocol</div>
+
+          <button type="button" class="chooser-card is-complete-card" id="btn-choose-complete">
+            <div class="chooser-card-top">
+              <span class="protocol-pill is-complete-proto">Complete TEE</span>
+              <span class="chooser-count-badge">21 core + add-ons</span>
+            </div>
+            <div class="chooser-card-title">Complete TEE Protocol</div>
+            <div class="chooser-card-desc">21 core views (16 2D + 5 3D) + clinical add-ons</div>
+            <div class="chooser-progress-wrap" id="chooser-progress-complete" hidden>
+              <div class="chooser-progress-track">
+                <div class="chooser-progress-fill" id="chooser-fill-complete"></div>
+              </div>
+            </div>
+            <div class="chooser-card-cta">
+              <span id="chooser-status-complete">Start Protocol</span>
+              <span class="chooser-arrow" aria-hidden="true">&rsaquo;</span>
+            </div>
+          </button>
+
+          <button type="button" class="chooser-card is-focused-card" id="btn-choose-focused">
+            <div class="chooser-card-top">
+              <span class="protocol-pill is-focused-proto">Focused TEE</span>
+              <span class="chooser-count-badge">13 views</span>
+            </div>
+            <div class="chooser-card-title">Focused TEE Protocol</div>
+            <div class="chooser-card-desc">13 views (11 2D + 2 3D) &middot; Rapid targeted exam</div>
+            <div class="chooser-progress-wrap" id="chooser-progress-focused" hidden>
+              <div class="chooser-progress-track">
+                <div class="chooser-progress-fill" id="chooser-fill-focused"></div>
+              </div>
+            </div>
+            <div class="chooser-card-cta">
+              <span id="chooser-status-focused">Start Protocol</span>
+              <span class="chooser-arrow" aria-hidden="true">&rsaquo;</span>
+            </div>
+          </button>
+        </div>
+
+        <footer class="home-footer">
+          PWH Department of Anaesthesia, Pain and Perioperative Medicine
+        </footer>
+      </main>
+    </section>
+
+    <!-- Active Protocol Procedure Screen -->
+    <section class="procedure-screen" id="procedure-screen" hidden>
+      <!-- Top Header Bar -->
+      <header class="top-bar" id="top-bar">
+        <div class="top-bar-brand">
+          <button type="button" class="btn-switch-protocol" id="btn-switch-protocol" aria-label="Switch protocol" title="Switch protocol">
+            <span aria-hidden="true">&lsaquo;</span>
+          </button>
+          <span class="protocol-pill" id="protocol-mode-pill">COMPLETE TEE</span>
+          <span class="progress-badge" id="progress-badge" aria-live="polite">0 / 21</span>
+        </div>
+        <div class="top-bar-actions">
+          <button type="button" class="btn-overview" id="btn-all-views" aria-label="Open all views overview" aria-haspopup="dialog" aria-controls="modal-overview">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span>All Views</span>
+          </button>
+          <button type="button" class="btn-icon" id="btn-theme" data-theme-toggle="true" aria-label="Switch to light mode" title="Toggle dark/light mode">
+            <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn-icon" id="btn-info" data-open-info="true" aria-label="Protocol info and abbreviations" aria-haspopup="dialog" aria-controls="modal-info" title="Abbreviations &amp; info">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <circle cx="12" cy="17" r="0.6" fill="currentColor"></circle>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Segmented Progress Strip -->
+      <button type="button" class="segment-strip" id="segment-strip" aria-label="Core view progress bar. Tap to view all views."></button>
+
+      <!-- Main Interactive Step Stage -->
+      <main class="step-stage" id="step-stage" aria-label="Protocol step viewer. Tap left side for previous view, tap right side for next view.">
+        <div class="tap-flash tap-flash-left" id="tap-flash-left" aria-hidden="true">
+          <span class="edge-chevron-flash">&lsaquo;</span>
+        </div>
+        <div class="tap-flash tap-flash-right" id="tap-flash-right" aria-hidden="true">
+          <span class="edge-chevron-flash">&rsaquo;</span>
+        </div>
+
+        <span class="edge-hint edge-hint-left" aria-hidden="true">&lsaquo;</span>
+        <span class="edge-hint edge-hint-right" aria-hidden="true">&rsaquo;</span>
+
+        <article class="step-card" id="step-card" aria-live="polite"></article>
+      </main>
+
+      <!-- Fixed Bottom Thumb Dock -->
+      <nav class="bottom-dock" id="bottom-dock" aria-label="Step navigation controls">
+        <button type="button" class="dock-btn dock-prev" id="btn-prev" aria-label="Previous view">
+          <span class="dock-arrow" aria-hidden="true">&lsaquo;</span>
+          <span>Prev</span>
+        </button>
+        <button type="button" class="dock-btn dock-done" id="btn-done" aria-pressed="false">
+          <span class="done-icon" id="dock-done-icon" aria-hidden="true"></span>
+          <span id="dock-done-label">Mark Done</span>
+        </button>
+        <button type="button" class="dock-btn dock-next" id="btn-next" aria-label="Next view">
+          <span id="dock-next-label">Next</span>
+          <span class="dock-arrow" id="dock-next-arrow" aria-hidden="true">&rsaquo;</span>
+        </button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- All Views Overview Modal / Drawer -->
+  <div class="modal-backdrop" id="modal-overview" role="dialog" aria-modal="true" aria-labelledby="overview-title" hidden>
+    <div class="modal-sheet modal-sheet-full">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <div class="overview-title-row">
+            <h2 id="overview-title">All Protocol Views</h2>
+            <span class="protocol-pill" id="overview-protocol-pill">COMPLETE TEE</span>
+          </div>
+          <span class="modal-subtitle" id="overview-progress-text">0 / 21 Core Views Completed</span>
+        </div>
+        <button type="button" class="btn-icon modal-close" data-close-modal="modal-overview" aria-label="Close all views">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </header>
+
+      <div class="overview-progress-wrap">
+        <div class="overview-progress-track">
+          <div class="overview-progress-fill" id="overview-progress-fill"></div>
+        </div>
+        <div class="filter-row" role="tablist" aria-label="Filter views by completion status">
+          <button type="button" class="filter-pill is-active" data-filter="all" role="tab" aria-selected="true" id="filter-all">All</button>
+          <button type="button" class="filter-pill" data-filter="todo" role="tab" aria-selected="false" id="filter-todo">To Do</button>
+          <button type="button" class="filter-pill" data-filter="done" role="tab" aria-selected="false" id="filter-done">Done</button>
+        </div>
+      </div>
+
+      <div class="overview-scroll" id="overview-list"></div>
+
+      <footer class="overview-footer">
+        <button type="button" class="footer-btn footer-btn-primary" id="btn-next-undone">Next Undone</button>
+        <button type="button" class="footer-btn footer-btn-danger" id="btn-reset-case">New Case (Reset)</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Info / Abbreviations Modal -->
+  <div class="modal-backdrop" id="modal-info" role="dialog" aria-modal="true" aria-labelledby="info-title" hidden>
+    <div class="modal-sheet modal-sheet-info">
+      <header class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="info-title">Protocol Info &amp; Abbreviations</h2>
+        </div>
+        <button type="button" class="btn-icon modal-close" data-close-modal="modal-info" aria-label="Close protocol info">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </header>
+      <div class="info-scroll" id="info-body"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Image Zoom Lightbox -->
+  <div class="modal-backdrop lightbox-backdrop" id="modal-zoom" role="dialog" aria-modal="true" aria-labelledby="zoom-title" hidden>
+    <div class="lightbox-inner" id="lightbox-inner">
+      <div class="lightbox-header">
+        <h2 class="lightbox-title" id="zoom-title">Reference Image</h2>
+        <button type="button" class="btn-icon lightbox-close" data-close-modal="modal-zoom" aria-label="Close zoom view">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-images" id="lightbox-images"></div>
+      <p class="lightbox-hint">Tap anywhere outside or &times; to return</p>
+    </div>
+  </div>
+
+  <script>
+const ASSETS = /*__ASSETS_JSON__*/;
+/*__JS__*/
+  </script>
+</body>
+</html>
