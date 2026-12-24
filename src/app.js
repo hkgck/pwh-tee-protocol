@@ -801,6 +801,10 @@
   let resetTimer = null;
   let autoAdvanceTimer = null;
   let isConfirmingReset = false;
+  let homeResetTimer = null;
+  let homeResetDoneTimer = null;
+  let isConfirmingHomeReset = false;
+  let justResetHome = false;
 
   // DOM References
   const elHtml = document.documentElement;
@@ -816,6 +820,8 @@
   const elChooserProgressComplete = document.getElementById('chooser-progress-complete');
   const elChooserFillComplete = document.getElementById('chooser-fill-complete');
   const elChooserStatusComplete = document.getElementById('chooser-status-complete');
+  const elBtnNewPatient = document.getElementById('btn-new-patient');
+  const elNewPatientLabel = document.getElementById('new-patient-label');
 
   const elProcedureScreen = document.getElementById('procedure-screen');
   const elBtnSwitchProtocol = document.getElementById('btn-switch-protocol');
@@ -988,6 +994,25 @@
     el.textContent = text;
   }
 
+  function hasAnySavedProgress() {
+    return ['complete', 'focused'].some(function (key) {
+      const pState = getProtoState(key);
+      return Object.keys(pState.doneMap).length > 0 || pState.currentIndex > 0;
+    });
+  }
+
+  function clearHomeResetConfirm() {
+    isConfirmingHomeReset = false;
+    if (homeResetTimer) {
+      clearTimeout(homeResetTimer);
+      homeResetTimer = null;
+    }
+    elBtnNewPatient.classList.remove('is-confirming');
+    if (hasAnySavedProgress()) {
+      elNewPatientLabel.textContent = 'Start New Patient';
+    }
+  }
+
   function renderHomeChooser() {
     if (elHomeLogoImg && ASSETS['logo_pwh.png'] && !elHomeLogoImg.getAttribute('src')) {
       elHomeLogoImg.src = ASSETS['logo_pwh.png'];
@@ -995,16 +1020,16 @@
 
     const configs = [
       {
-        key: 'focused',
-        wrap: elChooserProgressFocused,
-        fill: elChooserFillFocused,
-        status: elChooserStatusFocused
-      },
-      {
         key: 'complete',
         wrap: elChooserProgressComplete,
         fill: elChooserFillComplete,
         status: elChooserStatusComplete
+      },
+      {
+        key: 'focused',
+        wrap: elChooserProgressFocused,
+        fill: elChooserFillFocused,
+        status: elChooserStatusFocused
       }
     ];
 
@@ -1013,7 +1038,7 @@
       const pState = getProtoState(cfg.key);
       const total = proto.coreSteps.length;
       const done = getCoreDoneCount(cfg.key);
-      const started = done > 0 || pState.currentIndex > 0;
+      const started = Object.keys(pState.doneMap).length > 0 || pState.currentIndex > 0;
       const ctaEl = cfg.status.parentElement;
 
       if (started) {
@@ -1031,6 +1056,25 @@
         ctaEl.classList.remove('has-progress');
       }
     });
+
+    if (hasAnySavedProgress()) {
+      elBtnNewPatient.disabled = false;
+      elBtnNewPatient.classList.remove('is-just-reset');
+      if (!isConfirmingHomeReset) {
+        elBtnNewPatient.classList.remove('is-confirming');
+        elNewPatientLabel.textContent = 'Start New Patient';
+      }
+    } else {
+      elBtnNewPatient.disabled = true;
+      elBtnNewPatient.classList.remove('is-confirming');
+      if (justResetHome) {
+        elBtnNewPatient.classList.add('is-just-reset');
+        elNewPatientLabel.textContent = '✓ Cleared — Ready for New Patient';
+      } else {
+        elBtnNewPatient.classList.remove('is-just-reset');
+        elNewPatientLabel.textContent = 'Ready for New Patient';
+      }
+    }
   }
 
   function clearAutoAdvance() {
@@ -1054,6 +1098,7 @@
   function enterProtocol(protocolKey) {
     if (!PROTOCOLS[protocolKey]) return;
     clearAutoAdvance();
+    clearHomeResetConfirm();
     closeModal(elModalZoom);
     closeModal(elModalInfo);
     closeModal(elModalOverview);
@@ -1521,7 +1566,8 @@
     html += '<div class="info-section">';
     html += '  <h3>How to Navigate</h3>';
     html += '  <ul class="nav-guide-list">';
-    html += '    <li><strong>Tap ‹</strong> (top left) anytime to switch between <strong>Focused TEE</strong> and <strong>Complete TEE</strong>; each protocol keeps its own progress.</li>';
+    html += '    <li><strong>Tap ‹</strong> (top left) anytime to switch between <strong>Complete TEE</strong> and <strong>Focused TEE</strong>; each protocol keeps its own progress.</li>';
+    html += '    <li><strong>Start New Patient</strong> on the Select Protocol screen clears saved progress for both protocols before starting a new case.</li>';
     html += '    <li><strong>Tap right side</strong> (or swipe left) to move to the next view.</li>';
     html += '    <li><strong>Tap left edge</strong> (or swipe right) to go back to the previous view.</li>';
     html += '    <li><strong>Mark Done</strong> turns the view emerald green, saves progress locally, and automatically advances to the next view (tap <strong>✓ Done</strong> to untick without advancing).</li>';
@@ -1603,6 +1649,40 @@
     });
     elBtnChooseComplete.addEventListener('click', function () {
       enterProtocol('complete');
+    });
+    elBtnNewPatient.addEventListener('click', function () {
+      if (!hasAnySavedProgress()) return;
+      if (!isConfirmingHomeReset) {
+        if (homeResetDoneTimer) {
+          clearTimeout(homeResetDoneTimer);
+          homeResetDoneTimer = null;
+        }
+        justResetHome = false;
+        isConfirmingHomeReset = true;
+        elBtnNewPatient.classList.add('is-confirming');
+        elNewPatientLabel.textContent = 'Confirm New Patient? (Clears Progress)';
+        homeResetTimer = setTimeout(clearHomeResetConfirm, 4000);
+        return;
+      }
+      clearHomeResetConfirm();
+      appState.protocols.complete = { currentIndex: 0, doneMap: {} };
+      appState.protocols.focused = { currentIndex: 0, doneMap: {} };
+      saveState();
+      try {
+        if (navigator.vibrate) navigator.vibrate(15);
+      } catch (_) {
+        // Ignore if unsupported
+      }
+      justResetHome = true;
+      renderHomeChooser();
+      if (homeResetDoneTimer) clearTimeout(homeResetDoneTimer);
+      homeResetDoneTimer = setTimeout(function () {
+        homeResetDoneTimer = null;
+        justResetHome = false;
+        if (activeProtocolKey === null) {
+          renderHomeChooser();
+        }
+      }, 2200);
     });
     elBtnSwitchProtocol.addEventListener('click', showHomeScreen);
 
