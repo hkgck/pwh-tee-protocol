@@ -429,6 +429,53 @@ button:focus-visible {
   font-weight: 600;
 }
 
+.btn-new-patient {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--border-strong);
+  color: var(--text-primary);
+  transition: transform var(--tap-transition), background 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
+}
+
+.btn-new-patient:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn-new-patient.is-confirming {
+  background: var(--accent-danger);
+  border-color: var(--accent-danger);
+  color: #FFFFFF;
+}
+
+.btn-new-patient:disabled {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--text-muted);
+  opacity: 0.78;
+  cursor: default;
+}
+
+.btn-new-patient.is-just-reset:disabled {
+  border-color: var(--border-done-soft);
+  color: var(--accent-done-text);
+  opacity: 0.96;
+}
+
+.new-patient-icon {
+  flex-shrink: 0;
+}
+
 .home-footer {
   margin-top: auto;
   padding-top: 8px;
